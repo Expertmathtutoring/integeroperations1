@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>🧮 Integer Operations Challenge</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+body {
+  margin:0;
+  font-family:"Poppins",sans-serif;
+  background: linear-gradient(135deg,#f6d365,#fda085);
+  display:flex;
+  justify-content:center;
+  align-items:flex-start;
+  padding:20px;
+}
+#game, #resultScreen {
+  background: rgba(255,255,255,0.95);
+  border-radius: 20px;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+  padding:28px;
+  width:760px;
+  max-width:96%;
+  text-align:left;
+  display:none;
+  flex-direction:column;
+  gap:18px;
+  position:relative;
+}
+h1 {
+  font-size:28px;
+  background: linear-gradient(90deg,#ff512f,#dd2476);
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+  font-weight:800;
+  margin:0 0 12px 0;
+  text-align:center;
+}
+.question {
+  font-size:18px;
+  font-weight:600;
+  margin:6px 0;
+}
+input.answerInput {
+  width:120px;
+  padding:6px 8px;
+  font-size:16px;
+  margin-left:8px;
+}
+button {
+  padding:10px 16px;
+  border:none;
+  border-radius:10px;
+  font-size:16px;
+  cursor:pointer;
+  background:linear-gradient(135deg,#89f7fe,#66a6ff);
+  color:#111;
+  font-weight:600;
+}
+button:hover { transform: translateY(-2px); }
+.feedback { font-weight:700; margin-top:6px; }
+.correct { color:green; }
+.wrong { color:red; }
+#hintDisplay {
+  font-weight:700;
+  color:#e57c00;
+  margin-top:6px;
+}
+#operations {
+  position:absolute;
+  top:28px;
+  right:28px;
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+}
+.operationBtn {
+  padding:6px 12px;
+  font-size:14px;
+  border:none;
+  border-radius:6px;
+  cursor:pointer;
+  background:linear-gradient(135deg,#f6d365,#fda085);
+  color:#111;
+  font-weight:600;
+}
+.operationBtn:hover { transform: translateY(-2px); }
+@media (max-width:800px){
+  #operations { position:static; flex-direction:row; justify-content:center; margin-bottom:12px; }
+}
+</style>
+</head>
+<body>
+
+<div id="game">
+  <h1>🧮 Integer Operations Challenge</h1>
+  <div id="operations">
+    <button class="operationBtn" onclick="filterOperation('all')">All</button>
+    <button class="operationBtn" onclick="filterOperation('+')">Addition</button>
+    <button class="operationBtn" onclick="filterOperation('-')">Subtraction</button>
+    <button class="operationBtn" onclick="filterOperation('*')">Multiplication</button>
+    <button class="operationBtn" onclick="filterOperation('/')">Division</button>
+  </div>
+  <form id="worksheetForm"></form>
+  <button type="button" onclick="submitWorksheet()">Submit Answers</button>
+  <button type="button" onclick="restartWorksheet()">Restart Worksheet</button>
+  <div id="hintDisplay"></div>
+</div>
+
+<div id="resultScreen">
+  <h1>📊 Your Results</h1>
+  <div id="feedback"></div>
+  <div style="margin-top:16px;">
+    <button onclick="restartWorksheet()">Restart Worksheet</button>
+  </div>
+</div>
+
+<script>
+// Question pool with operation type and hints
+const questionPool = [
+  {q:"5 + (-3) =", a:2, op:"+", hint:"Adding a negative is like subtracting."},
+  {q:"-7 + 4 =", a:-3, op:"+", hint:"Start from -7, move 4 steps to the right."},
+  {q:"-5 - 2 =", a:-7, op:"-", hint:"Subtracting positive moves left."},
+  {q:"6 - (-3) =", a:9, op:"-", hint:"Subtracting a negative is like adding."},
+  {q:"-8 - (-5) =", a:-3, op:"-", hint:"Subtracting negative means moving right."},
+  {q:"3 × (-4) =", a:-12, op:"*", hint:"Positive × negative is negative."},
+  {q:"-2 × (-6) =", a:12, op:"*", hint:"Negative × negative is positive."},
+  {q:"-12 ÷ 3 =", a:-4, op:"/", hint:"Negative ÷ positive = negative."},
+  {q:"-20 ÷ (-5) =", a:4, op:"/", hint:"Negative ÷ negative = positive."},
+  {q:"7 + (-12) =", a:-5, op:"+", hint:"Adding negative = subtracting."},
+  {q:"-15 + 10 =", a:-5, op:"+", hint:"Start from -15, move 10 to the right."},
+  {q:"8 - (-7) =", a:15, op:"-", hint:"Subtract negative = add positive."},
+  {q:"-6 × 5 =", a:-30, op:"*", hint:"Positive × negative = negative."},
+  {q:"-9 ÷ 3 =", a:-3, op:"/", hint:"Negative ÷ positive = negative."},
+  {q:"-8 + (-7) =", a:-15, op:"+", hint:"Adding two negatives = more negative."}
+];
+
+let currentQuestions = [];
+let filteredQuestions = questionPool;
+
+function shuffleArray(arr){
+  for(let i=arr.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [arr[i],arr[j]]=[arr[j],arr[i]];
+  }
+}
+
+function generateWorksheet(){
+  const form = document.getElementById('worksheetForm');
+  form.innerHTML = '';
+  shuffleArray(filteredQuestions);
+  currentQuestions = filteredQuestions.slice(0,10);
+
+  currentQuestions.forEach((q,i)=>{
+    const div = document.createElement('div');
+    div.className='question';
+    div.innerHTML = `${i+1}. ${q.q} <input type="number" class="answerInput" name="q${i+1}"> <button type="button" onclick="showHint(${i})">💡 Hint</button>`;
+    form.appendChild(div);
+  });
+  document.getElementById('hintDisplay').textContent='';
+}
+
+function showHint(index){
+  document.getElementById('hintDisplay').textContent = "💡 Hint: " + currentQuestions[index].hint;
+}
+
+function submitWorksheet(){
+  const form = document.getElementById('worksheetForm');
+  const feedbackEl = document.getElementById('feedback');
+  let score = 0;
+  feedbackEl.innerHTML = '';
+
+  currentQuestions.forEach((q,i)=>{
+    const val = parseFloat(form[`q${i+1}`].value);
+    const correctClass = (val === q.a) ? 'correct' : 'wrong';
+    if(val === q.a) score++;
+    feedbackEl.innerHTML += `<div class="${correctClass}">${i+1}. Your answer: ${val || 'N/A'} → Correct: ${q.a} (${q.q})</div>`;
+  });
+
+  feedbackEl.innerHTML += `<h3>✅ Total Score: ${score} / ${currentQuestions.length}</h3>`;
+  document.getElementById('game').style.display='none';
+  document.getElementById('resultScreen').style.display='flex';
+}
+
+function restartWorksheet(){
+  filteredQuestions = questionPool;
+  generateWorksheet();
+  document.getElementById('resultScreen').style.display='none';
+  document.getElementById('game').style.display='flex';
+}
+
+function filterOperation(op){
+  if(op === "all") filteredQuestions = questionPool;
+  else filteredQuestions = questionPool.filter(q=>q.op === op);
+  generateWorksheet();
+}
+
+// Initialize first worksheet
+generateWorksheet();
+document.getElementById('game').style.display='flex';
+</script>
+
+</body>
+</html>
