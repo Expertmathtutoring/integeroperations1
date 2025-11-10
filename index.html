@@ -116,28 +116,81 @@ button:hover { transform: translateY(-2px); }
 </div>
 
 <script>
-// Question pool with operation type and hints
+// ---------------- Question Pool ----------------
 const questionPool = [
+  // ADDITION
   {q:"5 + (-3) =", a:2, op:"+", hint:"Adding a negative is like subtracting."},
   {q:"-7 + 4 =", a:-3, op:"+", hint:"Start from -7, move 4 steps to the right."},
+  {q:"-8 + (-6) =", a:-14, op:"+", hint:"Adding two negatives makes it more negative."},
+  {q:"12 + (-9) =", a:3, op:"+", hint:"Add then apply the sign of the larger number."},
+  {q:"-15 + 10 =", a:-5, op:"+", hint:"Start from -15, move 10 to the right."},
+  {q:"7 + (-12) =", a:-5, op:"+", hint:"Adding a negative = subtracting."},
+  {q:"-11 + (-9) =", a:-20, op:"+", hint:"Adding two negatives results in a bigger negative."},
+  {q:"14 + (-7) =", a:7, op:"+", hint:"Subtract the smaller magnitude and keep sign of larger."},
+  {q:"-20 + 15 =", a:-5, op:"+", hint:"Start from -20, move 15 right."},
+  {q:"-9 + 18 =", a:9, op:"+", hint:"Add, result is positive since 18 is greater."},
+  {q:"-25 + (-4) =", a:-29, op:"+", hint:"Add both and keep negative."},
+  {q:"13 + (-17) =", a:-4, op:"+", hint:"Subtract magnitudes and keep larger sign."},
+  {q:"-4 + 0 =", a:-4, op:"+", hint:"Adding zero doesn’t change the number."},
+  {q:"0 + (-6) =", a:-6, op:"+", hint:"Adding a negative moves left on the number line."},
+  {q:"-2 + 9 =", a:7, op:"+", hint:"Subtract magnitudes; sign of larger remains."},
+
+  // SUBTRACTION
   {q:"-5 - 2 =", a:-7, op:"-", hint:"Subtracting positive moves left."},
   {q:"6 - (-3) =", a:9, op:"-", hint:"Subtracting a negative is like adding."},
-  {q:"-8 - (-5) =", a:-3, op:"-", hint:"Subtracting negative means moving right."},
-  {q:"3 × (-4) =", a:-12, op:"*", hint:"Positive × negative is negative."},
-  {q:"-2 × (-6) =", a:12, op:"*", hint:"Negative × negative is positive."},
+  {q:"-8 - (-5) =", a:-3, op:"-", hint:"Subtracting a negative means moving right."},
+  {q:"10 - 14 =", a:-4, op:"-", hint:"Result follows sign of the larger number."},
+  {q:"-3 - 9 =", a:-12, op:"-", hint:"Subtracting positive moves left on number line."},
+  {q:"-12 - (-8) =", a:-4, op:"-", hint:"Minus a negative = plus."},
+  {q:"7 - (-9) =", a:16, op:"-", hint:"Subtracting negative adds a positive."},
+  {q:"-15 - 4 =", a:-19, op:"-", hint:"Subtracting positive moves left further."},
+  {q:"-20 - (-15) =", a:-5, op:"-", hint:"Subtract negative adds back."},
+  {q:"5 - (-10) =", a:15, op:"-", hint:"Subtracting negative = adding."},
+  {q:"-9 - 6 =", a:-15, op:"-", hint:"Subtract positive goes more left."},
+  {q:"-11 - (-2) =", a:-9, op:"-", hint:"Subtract negative = add."},
+  {q:"0 - (-4) =", a:4, op:"-", hint:"Subtracting negative gives positive."},
+  {q:"8 - 12 =", a:-4, op:"-", hint:"Subtracting larger number yields negative result."},
+  {q:"-6 - (-3) =", a:-3, op:"-", hint:"Minus a negative adds rightwards."},
+
+  // MULTIPLICATION
+  {q:"3 × (-4) =", a:-12, op:"*", hint:"Positive × negative = negative."},
+  {q:"-2 × (-6) =", a:12, op:"*", hint:"Negative × negative = positive."},
+  {q:"-6 × 5 =", a:-30, op:"*", hint:"Positive × negative = negative."},
+  {q:"-9 × (-3) =", a:27, op:"*", hint:"Two negatives make a positive."},
+  {q:"8 × (-7) =", a:-56, op:"*", hint:"Positive × negative = negative."},
+  {q:"-4 × 9 =", a:-36, op:"*", hint:"Negative × positive = negative."},
+  {q:"7 × (-8) =", a:-56, op:"*", hint:"Product is negative."},
+  {q:"-5 × (-5) =", a:25, op:"*", hint:"Two negatives make positive."},
+  {q:"-10 × 2 =", a:-20, op:"*", hint:"Negative times positive = negative."},
+  {q:"-3 × 0 =", a:0, op:"*", hint:"Anything times zero is zero."},
+  {q:"0 × (-9) =", a:0, op:"*", hint:"Zero times anything = zero."},
+  {q:"-11 × (-3) =", a:33, op:"*", hint:"Negative × negative = positive."},
+  {q:"4 × (-9) =", a:-36, op:"*", hint:"Positive × negative = negative."},
+  {q:"-7 × (-2) =", a:14, op:"*", hint:"Two negatives = positive."},
+  {q:"9 × (-1) =", a:-9, op:"*", hint:"Positive × negative = negative."},
+
+  // DIVISION
   {q:"-12 ÷ 3 =", a:-4, op:"/", hint:"Negative ÷ positive = negative."},
   {q:"-20 ÷ (-5) =", a:4, op:"/", hint:"Negative ÷ negative = positive."},
-  {q:"7 + (-12) =", a:-5, op:"+", hint:"Adding negative = subtracting."},
-  {q:"-15 + 10 =", a:-5, op:"+", hint:"Start from -15, move 10 to the right."},
-  {q:"8 - (-7) =", a:15, op:"-", hint:"Subtract negative = add positive."},
-  {q:"-6 × 5 =", a:-30, op:"*", hint:"Positive × negative = negative."},
-  {q:"-9 ÷ 3 =", a:-3, op:"/", hint:"Negative ÷ positive = negative."},
-  {q:"-8 + (-7) =", a:-15, op:"+", hint:"Adding two negatives = more negative."}
+  {q:"18 ÷ (-6) =", a:-3, op:"/", hint:"Positive ÷ negative = negative."},
+  {q:"-24 ÷ 8 =", a:-3, op:"/", hint:"Negative ÷ positive = negative."},
+  {q:"-15 ÷ (-3) =", a:5, op:"/", hint:"Two negatives make a positive."},
+  {q:"30 ÷ (-5) =", a:-6, op:"/", hint:"Positive ÷ negative = negative."},
+  {q:"-36 ÷ 6 =", a:-6, op:"/", hint:"Negative ÷ positive = negative."},
+  {q:"-42 ÷ (-7) =", a:6, op:"/", hint:"Two negatives = positive."},
+  {q:"-25 ÷ 5 =", a:-5, op:"/", hint:"Negative ÷ positive = negative."},
+  {q:"40 ÷ (-8) =", a:-5, op:"/", hint:"Positive ÷ negative = negative."},
+  {q:"-9 ÷ (-3) =", a:3, op:"/", hint:"Negative ÷ negative = positive."},
+  {q:"-10 ÷ 2 =", a:-5, op:"/", hint:"Negative ÷ positive = negative."},
+  {q:"48 ÷ (-6) =", a:-8, op:"/", hint:"Positive ÷ negative = negative."},
+  {q:"-28 ÷ (-4) =", a:7, op:"/", hint:"Two negatives make positive."},
+  {q:"-14 ÷ 7 =", a:-2, op:"/", hint:"Negative ÷ positive = negative."}
 ];
 
 let currentQuestions = [];
 let filteredQuestions = questionPool;
 
+// ---------------- Helpers ----------------
 function shuffleArray(arr){
   for(let i=arr.length-1;i>0;i--){
     const j=Math.floor(Math.random()*(i+1));
@@ -154,7 +207,9 @@ function generateWorksheet(){
   currentQuestions.forEach((q,i)=>{
     const div = document.createElement('div');
     div.className='question';
-    div.innerHTML = `${i+1}. ${q.q} <input type="number" class="answerInput" name="q${i+1}"> <button type="button" onclick="showHint(${i})">💡 Hint</button>`;
+    div.innerHTML = `${i+1}. ${q.q} 
+      <input type="number" class="answerInput" name="q${i+1}"> 
+      <button type="button" onclick="showHint(${i})">💡 Hint</button>`;
     form.appendChild(div);
   });
   document.getElementById('hintDisplay').textContent='';
@@ -195,10 +250,11 @@ function filterOperation(op){
   generateWorksheet();
 }
 
-// Initialize first worksheet
+// ---------------- Initialize ----------------
 generateWorksheet();
 document.getElementById('game').style.display='flex';
 </script>
 
 </body>
 </html>
+
